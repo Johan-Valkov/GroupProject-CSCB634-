@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SentimentForum.Core/SentimentForum.Core.csproj" />
+  <Project Path="SentimentForum.Infrastructure/SentimentForum.Infrastructure.csproj" />
+  <Project Path="SentimentForum.ML/SentimentForum.ML.csproj" />
+  <Project Path="SentimentForum.Web/SentimentForum.Web.csproj" />
+</Solution>
