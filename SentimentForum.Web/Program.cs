@@ -1,18 +1,18 @@
-using SentimentForum.Core.Models;
-using SentimentForum.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using SentimentForum.Core.Interfaces;
+using SentimentForum.Core.Models;
+using SentimentForum.Infrastructure.Data;
+using SentimentForum.ML.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Razor Pages
 builder.Services.AddRazorPages();
+builder.Services.AddAuthorization();
 
-// EF Core with SQLite
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// ASP.NET Core Identity with roles support
 builder.Services
     .AddDefaultIdentity<ApplicationUser>(options =>
     {
@@ -25,7 +25,38 @@ builder.Services
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        if (context.Principal is null)
+        {
+            context.RejectPrincipal();
+            return;
+        }
+
+        var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+        var signInManager = context.HttpContext.RequestServices.GetRequiredService<SignInManager<ApplicationUser>>();
+        var user = await userManager.GetUserAsync(context.Principal);
+
+        if (user is not null && !user.IsActive)
+        {
+            context.RejectPrincipal();
+            await signInManager.SignOutAsync();
+        }
+    };
+});
+
+builder.Services.AddScoped<ISentimentAnalysisService, SentimentAnalysisService>();
+
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await dbContext.Database.MigrateAsync();
+    await DbSeeder.SeedRolesAndAdminAsync(scope.ServiceProvider);
+}
 
 if (!app.Environment.IsDevelopment())
 {
@@ -42,10 +73,5 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapRazorPages();
-
-using (var scope = app.Services.CreateScope())
-{
-    await DbSeeder.SeedRolesAndAdminAsync(scope.ServiceProvider);
-}
 
 app.Run();
