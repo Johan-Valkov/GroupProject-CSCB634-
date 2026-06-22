@@ -18,5 +18,287 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+  margin-bottom: 72px;
+  color: #1f2933;
+  background: #f5f7fb;
+  letter-spacing: 0;
+}
+
+.app-navbar {
+  box-shadow: 0 1px 8px rgba(31, 41, 51, 0.05);
+}
+
+.navbar-brand {
+  color: #23395d;
+}
+
+.navbar .nav-link {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link:focus {
+  background: #eef4ff;
+}
+
+.nav-login-link {
+  color: #0d6efd !important;
+}
+
+.app-main {
+  padding-top: 28px;
+}
+
+.app-footer {
+  background: #ffffff;
+  line-height: 60px;
+}
+
+.forum-hero {
+  border: 1px solid #d8e2ef;
+  border-left: 6px solid #2f6f73;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(31, 41, 51, 0.06);
+}
+
+.forum-hero-content {
+  max-width: 760px;
+  padding: 32px;
+}
+
+.forum-hero h1 {
+  margin: 6px 0 10px;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.forum-hero p,
+.page-heading p {
+  margin: 0;
+  color: #52606d;
+  font-size: 1.05rem;
+}
+
+.section-kicker {
+  display: inline-block;
+  color: #2f6f73;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.app-card {
+  border: 1px solid #d8e2ef;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(31, 41, 51, 0.05);
+}
+
+.app-card > .card-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e4e9f0;
+  padding: 18px 20px;
+}
+
+.app-card > .card-body {
+  padding: 20px;
+}
+
+.comment-form-card,
+.comments-card,
+.admin-card,
+.account-card {
+  overflow: hidden;
+}
+
+.comment-textarea {
+  resize: vertical;
+  min-height: 150px;
+}
+
+.auth-callout,
+.empty-state {
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  padding: 18px;
+}
+
+.auth-callout p,
+.empty-state p {
+  color: #64748b;
+}
+
+.empty-state-success {
+  border-style: solid;
+  border-color: #badbcc;
+  background: #f0f9f4;
+}
+
+.comment-item {
+  border: 1px solid #e4e9f0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 16px;
+}
+
+.comment-item + .comment-item {
+  margin-top: 14px;
+}
+
+.comment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 3px;
+  color: #697586;
+  font-size: 0.875rem;
+}
+
+.comment-text {
+  margin: 12px 0 0;
+  line-height: 1.55;
+}
+
+.status-badge {
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.status-badge-ai {
+  color: #146c43;
+  background: #e9f7ef;
+  border-color: #badbcc;
+}
+
+.status-badge-moderator {
+  color: #264f91;
+  background: #edf4ff;
+  border-color: #c7d7f2;
+}
+
+.page-heading {
+  margin-bottom: 22px;
+}
+
+.page-heading h1 {
+  margin: 4px 0 6px;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.app-alert {
+  border-radius: 8px;
+}
+
+.app-table {
+  background: #ffffff;
+}
+
+.app-table thead th {
+  border-bottom: 1px solid #d8e2ef;
+  color: #52606d;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+}
+
+.app-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.action-column {
+  width: 180px;
+}
+
+.action-column-wide {
+  width: 290px;
+}
+
+.action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.score-pill {
+  display: inline-block;
+  min-width: 52px;
+  border: 1px solid #d8e2ef;
+  border-radius: 999px;
+  background: #f8fafc;
+  padding: 4px 8px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.auth-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 460px;
+  min-height: calc(100vh - 220px);
+  margin: 0 auto;
+}
+
+.auth-card {
+  width: 100%;
+}
+
+.auth-card .card-body {
+  padding: 28px;
+}
+
+.auth-card h1 {
+  margin-top: 6px;
+}
+
+.auth-card .section-kicker,
+.auth-card h1,
+.auth-card .text-muted {
+  text-align: center;
+}
+
+.auth-card form {
+  text-align: left;
+}
+
+.auth-secondary {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 18px;
+  color: #64748b;
+}
+
+.account-nav {
+  gap: 6px;
+}
+
+.account-nav .nav-link {
+  border-radius: 6px;
+}
+
+.account-nav .nav-link:not(.active) {
+  color: #334155;
+  background: #f8fafc;
+}
+
+@media (max-width: 575.98px) {
+  .forum-hero-content,
+  .app-card > .card-body,
+  .auth-card .card-body {
+    padding: 20px;
+  }
+
+  .comment-item .badge {
+    margin-top: 4px;
+  }
+
+  .auth-secondary {
+    align-items: center;
+    flex-direction: column;
+  }
 }

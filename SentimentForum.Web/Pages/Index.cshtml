@@ -5,74 +5,97 @@
     ViewData["Title"] = "AI Moderated Forum";
 }
 
-<div class="p-4 p-md-5 mb-4 rounded bg-light border">
-    <h1 class="display-5 fw-bold">AI Moderated Forum</h1>
-    <p class="lead mb-0">
-        Forum comments are analyzed by an ML.NET moderation service. Normal comments are published automatically;
-        toxic comments are sent to a moderator for review.
-    </p>
+<div class="forum-hero mb-4">
+    <div class="forum-hero-content">
+        <span class="section-kicker">ML.NET comment moderation</span>
+        <h1>AI Moderated Forum</h1>
+        <p>
+            Share forum comments while the moderation model separates normal discussion from comments that need review.
+        </p>
+    </div>
 </div>
 
 @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
 {
-    <div class="alert alert-info">@Model.StatusMessage</div>
+    <div class="alert alert-info app-alert">@Model.StatusMessage</div>
 }
 
 <div class="row g-4">
     <div class="col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-header fw-bold">Write a comment</div>
+        <div class="card app-card comment-form-card">
+            <div class="card-header">
+                <div>
+                    <span class="section-kicker">New comment</span>
+                    <h2 class="h5 mb-0">Write to the forum</h2>
+                </div>
+            </div>
             <div class="card-body">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <form method="post">
                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                         <div class="mb-3">
-                            <label asp-for="CommentText" class="form-label">Comment</label>
-                            <textarea asp-for="CommentText" class="form-control" rows="5" placeholder="Write your forum comment here..."></textarea>
+                            <label asp-for="CommentText" class="form-label fw-semibold">Comment</label>
+                            <textarea asp-for="CommentText" class="form-control comment-textarea" rows="6" placeholder="Write your forum comment here..."></textarea>
                             <span asp-validation-for="CommentText" class="text-danger"></span>
                         </div>
-                        <button type="submit" class="btn btn-primary">Submit comment</button>
+                        <button type="submit" class="btn btn-primary w-100">Submit comment</button>
                     </form>
                 }
                 else
                 {
-                    <p class="mb-2">You need to log in before writing comments.</p>
-                    <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Login</a>
-                    <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Register</a>
+                    <div class="auth-callout">
+                        <h2 class="h6">Sign in to comment</h2>
+                        <p>Approved comments appear publicly. Flagged comments wait for a moderator.</p>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+                            <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Register</a>
+                        </div>
+                    </div>
                 }
             </div>
         </div>
     </div>
 
     <div class="col-lg-7">
-        <div class="card shadow-sm">
-            <div class="card-header fw-bold">Approved comments</div>
+        <div class="card app-card comments-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="section-kicker">Public discussion</span>
+                    <h2 class="h5 mb-0">Approved comments</h2>
+                </div>
+                <span class="badge bg-light text-dark border">@Model.Comments.Count total</span>
+            </div>
             <div class="card-body">
                 @if (Model.Comments.Count == 0)
                 {
-                    <p class="text-muted mb-0">No approved comments yet.</p>
+                    <div class="empty-state">
+                        <h3 class="h6">No approved comments yet</h3>
+                        <p class="mb-0">The first approved discussion will appear here.</p>
+                    </div>
                 }
                 else
                 {
                     @foreach (var comment in Model.Comments)
                     {
-                        <div class="border-bottom pb-3 mb-3">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <strong>@(comment.Author?.DisplayName ?? comment.Author?.UserName ?? "Unknown user")</strong>
-                                <span class="badge bg-success">
+                        <article class="comment-item">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <strong>@(comment.Author?.DisplayName ?? comment.Author?.UserName ?? "Unknown user")</strong>
+                                    <div class="comment-meta">
+                                        @comment.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                        @if (comment.SentimentScore.HasValue)
+                                        {
+                                            <span>Score: @comment.SentimentScore.Value.ToString("0.00")</span>
+                                        }
+                                    </div>
+                                </div>
+                                <span class="badge status-badge @(comment.Status == CommentStatus.AutoApproved ? "status-badge-ai" : "status-badge-moderator")">
                                     @(comment.Status == CommentStatus.AutoApproved ? "AI approved" : "Moderator approved")
                                 </span>
                             </div>
-                            <div class="small text-muted">
-                                @comment.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
-                                @if (comment.SentimentScore.HasValue)
-                                {
-                                    <span> | score: @comment.SentimentScore.Value.ToString("0.00")</span>
-                                }
-                            </div>
-                            <p class="mt-2 mb-0">@comment.Text</p>
-                        </div>
+                            <p class="comment-text">@comment.Text</p>
+                        </article>
                     }
                 }
             </div>

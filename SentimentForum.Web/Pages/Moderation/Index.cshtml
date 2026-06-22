@@ -4,48 +4,64 @@
     ViewData["Title"] = "Moderation Queue";
 }
 
-<h1>Moderation Queue</h1>
-<p class="text-muted">Comments flagged by the AI model appear here for manual review.</p>
+<div class="page-heading">
+    <span class="section-kicker">Moderator tools</span>
+    <h1>Moderation Queue</h1>
+    <p>Comments flagged by the AI model appear here for manual review.</p>
+</div>
 
 @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
 {
-    <div class="alert alert-info">@Model.StatusMessage</div>
+    <div class="alert alert-info app-alert">@Model.StatusMessage</div>
 }
 
 @if (Model.PendingComments.Count == 0)
 {
-    <div class="alert alert-success">There are no pending comments.</div>
+    <div class="empty-state empty-state-success">
+        <h2 class="h6">No pending comments</h2>
+        <p class="mb-0">The moderation queue is clear.</p>
+    </div>
 }
 else
 {
-    <table class="table table-striped table-bordered align-middle">
-        <thead>
-            <tr>
-                <th>Author</th>
-                <th>Comment</th>
-                <th>Score</th>
-                <th>Created</th>
-                <th style="width: 180px;">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        @foreach (var comment in Model.PendingComments)
-        {
-            <tr>
-                <td>@(comment.Author?.DisplayName ?? comment.Author?.UserName ?? "Unknown")</td>
-                <td>@comment.Text</td>
-                <td>@(comment.SentimentScore?.ToString("0.00") ?? "-")</td>
-                <td>@comment.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
-                <td>
-                    <form method="post" class="d-inline" asp-page-handler="Approve" asp-route-id="@comment.Id">
-                        <button class="btn btn-sm btn-success" type="submit">Approve</button>
-                    </form>
-                    <form method="post" class="d-inline" asp-page-handler="Reject" asp-route-id="@comment.Id">
-                        <button class="btn btn-sm btn-danger" type="submit">Reject</button>
-                    </form>
-                </td>
-            </tr>
-        }
-        </tbody>
-    </table>
+    <div class="card app-card admin-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Pending comments</h2>
+            <span class="badge bg-warning text-dark">@Model.PendingComments.Count pending</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table app-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Author</th>
+                        <th>Comment</th>
+                        <th>Score</th>
+                        <th>Created</th>
+                        <th class="action-column">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var comment in Model.PendingComments)
+                {
+                    <tr>
+                        <td class="fw-semibold">@(comment.Author?.DisplayName ?? comment.Author?.UserName ?? "Unknown")</td>
+                        <td>@comment.Text</td>
+                        <td><span class="score-pill">@(comment.SentimentScore?.ToString("0.00") ?? "-")</span></td>
+                        <td class="text-muted">@comment.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <div class="action-group">
+                                <form method="post" class="d-inline" asp-page-handler="Approve" asp-route-id="@comment.Id">
+                                    <button class="btn btn-sm btn-success" type="submit">Approve</button>
+                                </form>
+                                <form method="post" class="d-inline" asp-page-handler="Reject" asp-route-id="@comment.Id">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
 }

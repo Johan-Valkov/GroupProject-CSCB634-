@@ -4,70 +4,85 @@
     ViewData["Title"] = "User Administration";
 }
 
-<h1>User Administration</h1>
-<p class="text-muted">Administrators can activate/deactivate user profiles and grant/remove moderator rights. They do not approve or reject comments.</p>
+<div class="page-heading">
+    <span class="section-kicker">Administration</span>
+    <h1>User Administration</h1>
+    <p>Administrators can activate user profiles and manage moderator access. Comment decisions stay in the moderation queue.</p>
+</div>
 
 @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
 {
-    <div class="alert alert-info">@Model.StatusMessage</div>
+    <div class="alert alert-info app-alert">@Model.StatusMessage</div>
 }
 
-<table class="table table-striped table-bordered align-middle">
-    <thead>
-        <tr>
-            <th>Email</th>
-            <th>Display name</th>
-            <th>Status</th>
-            <th>Roles</th>
-            <th style="width: 260px;">Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-    @foreach (var user in Model.Users)
-    {
-        <tr>
-            <td>@user.Email</td>
-            <td>@user.DisplayName</td>
-            <td>
-                @if (user.IsActive)
-                {
-                    <span class="badge bg-success">Active</span>
-                }
-                else
-                {
-                    <span class="badge bg-secondary">Inactive</span>
-                }
-            </td>
-            <td>
-                @if (user.IsAdmin)
-                {
-                    <span class="badge bg-primary">Admin</span>
-                }
-                @if (user.IsModerator)
-                {
-                    <span class="badge bg-warning text-dark">Moderator</span>
-                }
-                @if (!user.IsAdmin && !user.IsModerator)
-                {
-                    <span class="badge bg-light text-dark">User</span>
-                }
-            </td>
-            <td>
-                <form method="post" class="d-inline" asp-page-handler="ToggleActive" asp-route-id="@user.Id">
-                    <button class="btn btn-sm btn-outline-secondary" type="submit">
-                        @(user.IsActive ? "Deactivate" : "Activate")
-                    </button>
-                </form>
-                @if (!user.IsAdmin)
-                {
-                    <form method="post" class="d-inline" asp-page-handler="ToggleModerator" asp-route-id="@user.Id">
-                        <button class="btn btn-sm btn-outline-primary" type="submit">
-                            @(user.IsModerator ? "Remove moderator" : "Make moderator")
-                        </button>
-                    </form>
-                }
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+<div class="card app-card admin-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0">Users</h2>
+        <span class="badge bg-light text-dark border">@Model.Users.Count total</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Display name</th>
+                    <th>Status</th>
+                    <th>Roles</th>
+                    <th class="action-column-wide">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var user in Model.Users)
+            {
+                <tr>
+                    <td class="fw-semibold">@user.Email</td>
+                    <td>@user.DisplayName</td>
+                    <td>
+                        @if (user.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1 flex-wrap">
+                            @if (user.IsAdmin)
+                            {
+                                <span class="badge bg-primary">Admin</span>
+                            }
+                            @if (user.IsModerator)
+                            {
+                                <span class="badge bg-warning text-dark">Moderator</span>
+                            }
+                            @if (!user.IsAdmin && !user.IsModerator)
+                            {
+                                <span class="badge bg-light text-dark border">User</span>
+                            }
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-group">
+                            <form method="post" class="d-inline" asp-page-handler="ToggleActive" asp-route-id="@user.Id">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                    @(user.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+                            @if (!user.IsAdmin)
+                            {
+                                <form method="post" class="d-inline" asp-page-handler="ToggleModerator" asp-route-id="@user.Id">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">
+                                        @(user.IsModerator ? "Remove moderator" : "Make moderator")
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
