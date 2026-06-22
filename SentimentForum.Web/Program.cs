@@ -1,18 +1,18 @@
+using SentimentForum.Core.Interfaces;
 using SentimentForum.Core.Models;
 using SentimentForum.Infrastructure.Data;
+using SentimentForum.Infrastructure.Repositories;
+using SentimentForum.ML.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Razor Pages
 builder.Services.AddRazorPages();
 
-// EF Core with SQLite
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// ASP.NET Core Identity with roles support
 builder.Services
     .AddDefaultIdentity<ApplicationUser>(options =>
     {
@@ -24,6 +24,10 @@ builder.Services
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// Forum services
+builder.Services.AddScoped<ICommentRepository, CommentRepository>();
+builder.Services.AddScoped<ISentimentAnalysisService, StubSentimentAnalysisService>();
 
 var app = builder.Build();
 
