@@ -5,13 +5,14 @@ using SentimentForum.ML.Models;
 namespace SentimentForum.ML.Services;
 
 /// <summary>
-/// Uses an ML.NET model for comment moderation when a trained model file is available.
-/// A small rule-based fallback is kept only so the demo site remains usable before
-/// the final Model Builder ZIP is generated.
+/// Uses only the trained ML.NET text classification model for comment moderation.
+/// There is no hardcoded offensive keyword list here: the decision comes from the model.
+/// If the model cannot be loaded, the service fails safely and sends the comment to moderation.
 /// </summary>
 public sealed class SentimentAnalysisService : ISentimentAnalysisService
 {
-    private const string ModelFileName = "CommentModeration.zip";
+    private const string CopiedModelFileName = "CommentModeration.zip";
+    private const string ModelBuilderFileName = "MLModel.mlnet";
 
     private readonly Lazy<PredictionEngine<CommentModerationInput, CommentModerationOutput>?> _predictionEngine;
 
@@ -30,26 +31,65 @@ public sealed class SentimentAnalysisService : ISentimentAnalysisService
         var normalizedText = text.Trim();
         var engine = _predictionEngine.Value;
 
-        if (engine is not null)
+        if (engine is null)
         {
-            try
-            {
-                var prediction = engine.Predict(new CommentModerationInput { Text = normalizedText });
-                var score = prediction.Score is { Length: > 0 } ? prediction.Score.Max() : 0.5f;
-                return Task.FromResult(new SentimentAnalysisResult(prediction.IsToxic, score));
-            }
-            catch
-            {
-                // If the model schema is different during development, the fallback keeps the forum usable.
-            }
+            // Safe behavior: if the model is unavailable, do not publish automatically.
+            return Task.FromResult(new SentimentAnalysisResult(true, 1.0f));
         }
 
-        return Task.FromResult(AnalyzeWithFallback(normalizedText));
+        try
+        {
+            var prediction = engine.Predict(new CommentModerationInput { Text = normalizedText });
+            var scores = prediction.Score ?? Array.Empty<float>();
+            var nonToxicScore = scores.Length > 0 ? scores[0] : 0.0f;
+            var toxicScore = scores.Length > 1 ? scores[1] : 0.0f;
+            var result = new SentimentAnalysisResult(prediction.IsToxic, toxicScore);
+
+            WritePredictionDiagnostic(normalizedText, prediction, nonToxicScore, toxicScore, result);
+
+            return Task.FromResult(result);
+        }
+        catch
+        {
+            // Safe behavior: if prediction fails, send to moderation instead of publishing.
+            return Task.FromResult(new SentimentAnalysisResult(true, 1.0f));
+        }
+    }
+
+    private static void WritePredictionDiagnostic(
+        string inputText,
+        CommentModerationOutput prediction,
+        float nonToxicScore,
+        float toxicScore,
+        SentimentAnalysisResult result)
+    {
+        try
+        {
+            var logPath = Path.Combine(Directory.GetCurrentDirectory(), "ml-diagnostics.log");
+            var lines = new[]
+            {
+                $"DateTime: {DateTime.Now:O}",
+                $"Input text: {inputText}",
+                $"PredictedLabel/IsToxic: {prediction.IsToxic}",
+                $"NonToxicScore: {nonToxicScore:0.000000}",
+                $"ToxicScore: {toxicScore:0.000000}",
+                $"Final SentimentAnalysisResult.IsToxic: {result.IsToxic}",
+                $"Final stored Score: {result.Score:0.000000}",
+                string.Empty
+            };
+
+            File.AppendAllLines(logPath, lines);
+        }
+        catch
+        {
+            // Diagnostic logging must not affect moderation decisions.
+        }
     }
 
     private static PredictionEngine<CommentModerationInput, CommentModerationOutput>? TryCreatePredictionEngine()
     {
         var modelPath = FindModelPath();
+
         if (modelPath is null)
         {
             return null;
@@ -57,6 +97,7 @@ public sealed class SentimentAnalysisService : ISentimentAnalysisService
 
         var mlContext = new MLContext(seed: 1);
         var model = mlContext.Model.Load(modelPath, out _);
+
         return mlContext.Model.CreatePredictionEngine<CommentModerationInput, CommentModerationOutput>(model);
     }
 
@@ -64,28 +105,15 @@ public sealed class SentimentAnalysisService : ISentimentAnalysisService
     {
         var candidates = new[]
         {
-            Path.Combine(Directory.GetCurrentDirectory(), "MLModels", ModelFileName),
-            Path.Combine(AppContext.BaseDirectory, "MLModels", ModelFileName),
-            Path.Combine(Directory.GetCurrentDirectory(), "SentimentForum.ML", "Training", ModelFileName)
+            Path.Combine(Directory.GetCurrentDirectory(), "MLModels", CopiedModelFileName),
+            Path.Combine(AppContext.BaseDirectory, "MLModels", CopiedModelFileName),
+            Path.Combine(Directory.GetCurrentDirectory(), "SentimentForum.ML", "Training", CopiedModelFileName),
+            Path.Combine(Directory.GetCurrentDirectory(), ModelBuilderFileName),
+            Path.Combine(AppContext.BaseDirectory, ModelBuilderFileName),
+            Path.Combine(Directory.GetCurrentDirectory(), "SentimentForum.Web", ModelBuilderFileName),
+            Path.Combine(Directory.GetCurrentDirectory(), "SentimentForum.Web", "MLModels", CopiedModelFileName)
         };
 
         return candidates.FirstOrDefault(File.Exists);
-    }
-
-    private static SentimentAnalysisResult AnalyzeWithFallback(string text)
-    {
-        var lowered = text.ToLowerInvariant();
-        var toxicWords = new[]
-        {
-            "идиот", "тъпак", "глупак", "простак", "боклук", "млъкни", "ненормалник",
-            "дурак", "тупой", "заткнись", "сука", "хуй", "мразя те",
-            "idiot", "stupid", "moron", "trash", "shut up", "fuck", "shit"
-        };
-
-        var matches = toxicWords.Count(word => lowered.Contains(word, StringComparison.OrdinalIgnoreCase));
-        var isToxic = matches > 0;
-        var score = isToxic ? Math.Min(0.95f, 0.55f + matches * 0.2f) : 0.08f;
-
-        return new SentimentAnalysisResult(isToxic, score);
     }
 }
