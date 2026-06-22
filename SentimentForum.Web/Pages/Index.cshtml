@@ -1,10 +1,60 @@
-ï»¿@page
+@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Forum";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container">
+    <h1 class="display-5 mb-4">Forum</h1>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Post a comment</h5>
+
+                @if (Model.FeedbackMessage is not null)
+                {
+                    <div class="alert alert-info">@Model.FeedbackMessage</div>
+                }
+
+                <form method="post">
+                    <div class="mb-3">
+                        <textarea asp-for="NewCommentText" class="form-control" rows="3" placeholder="Share your thoughts..."></textarea>
+                        <span asp-validation-for="NewCommentText" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Post</button>
+                </form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-secondary">
+            <a asp-area="Identity" asp-page="/Account/Login">Log in</a> or
+            <a asp-area="Identity" asp-page="/Account/Register">register</a> to post a comment.
+        </div>
+    }
+
+    <h3 class="mb-3">Recent comments</h3>
+
+    @if (Model.Comments.Count == 0)
+    {
+        <p class="text-muted">No comments yet — be the first to post!</p>
+    }
+    else
+    {
+        @foreach (var comment in Model.Comments)
+        {
+            <div class="card mb-2">
+                <div class="card-body">
+                    <p class="card-text">@comment.Text</p>
+                    <small class="text-muted">
+                        @(comment.Author?.DisplayName ?? comment.Author?.UserName ?? "Unknown")
+                        · @comment.CreatedAt.ToString("g")
+                    </small>
+                </div>
+            </div>
+        }
+    }
 </div>

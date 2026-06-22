@@ -1,0 +1,64 @@
+@page
+@model SentimentForum.Web.Pages.Admin.UsersModel
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<div class="container">
+    <h1 class="mb-4">Manage Users</h1>
+
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Email</th>
+                <th>Display Name</th>
+                <th>Roles</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var u in Model.Users)
+        {
+            <tr>
+                <td>@u.Email</td>
+                <td>@u.DisplayName</td>
+                <td>
+                    @if (u.IsAdmin) { <span class="badge bg-danger me-1">Admin</span> }
+                    @if (u.IsModerator) { <span class="badge bg-warning text-dark me-1">Moderator</span> }
+                    @if (!u.IsAdmin && !u.IsModerator) { <span class="badge bg-secondary">User</span> }
+                </td>
+                <td>
+                    @if (u.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-dark">Deactivated</span>
+                    }
+                </td>
+                <td>
+                    @if (!u.IsAdmin)
+                    {
+                        <form method="post" asp-page-handler="ToggleActive" asp-route-id="@u.Id" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                @(u.IsActive ? "Deactivate" : "Activate")
+                            </button>
+                        </form>
+                        <form method="post" asp-page-handler="ToggleModerator" asp-route-id="@u.Id" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                @(u.IsModerator ? "Revoke moderator" : "Make moderator")
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <em class="text-muted">protected</em>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
